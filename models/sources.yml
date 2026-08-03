@@ -1,0 +1,150 @@
+sources:
+  - name: shopify
+    database: bigquery
+    schema: shopify
+    description: A clone of new Shopify data from API via Python pipeline.
+    tables:
+      - name: orders
+        description: Raw orders data from Shopify.
+        columns:
+          - name: id
+            description: primary key for orders data.
+            data_tests:
+              - unique
+              - not_null
+        config:
+          freshness:
+            warn_after:
+              count: 24
+              period: hour
+            error_after:
+              count: 48
+              period: hour
+          loaded_at_field: updatedAt
+      - name: products_sales
+        description: Raw order line item data from Shopify.
+        columns:
+          - name: id
+            description: primary key for line items data.
+            data_tests:
+              - unique
+              - not_null
+      - name: collections
+        description: Raw orders data from Shopify.
+        columns:
+          - name: id
+            description: primary key for collections.
+            data_tests:
+              - unique
+              - not_null
+      - name: product_information
+        description: Product data from Shopify.
+        columns:
+          - name: id
+            description: primary key for product ID.
+            data_tests:
+              - unique
+              - not_null
+      - name: variants_information
+        description: Variants data from Shopify.
+        columns:
+          - name: variantId
+            description: primary key for variants.
+            data_tests:
+              - unique
+              - not_null
+          - name: productId
+            description: ID of parent product.
+      - name: product_collections
+        description: A list of products and what collections they pertain to.
+        columns:
+          - name: id
+            description: primary product key ID that can be joined with product table.
+          - name: collectionId
+            description: the ID of the collection. Can be joined with collections table to get name.
+      - name: orders_customer_addresses
+        description: The shipping and billing addresses belonging to each order.
+        columns:
+          - name: id
+            description: primary product key ID that can be joined with orders table.
+  - name: klaviyo
+    database: bigquery
+    schema: klaviyo_data
+    description: Contains Klaviyo profile and campaign information.
+    tables:
+      - name: profiles
+        description: A current table with Klaviyo profiles.
+  - name: transactions
+    database: bigquery
+    schema: transactions
+    description: Historical data from BigCommerce through BigQuery. It goes up to the last date BigCommerce store was active.
+    tables:
+      - name: orders_table
+        description: Former order table that was used for analysis, but still retains much of the basic metrics to calculate new fields for union.
+        columns:
+          - name: order_id
+            description: primary key for BigCommerce orders.
+            data_tests:
+              - unique
+              - not_null
+      - name: orders_attribution
+        description: A current table with order attribution. This gets updated based on landing page and emails information to identify store orders.
+        columns:
+          - name: order_id
+            description: primary key for BigCommerce and Shopify orders. Derived from GA4 data.      
+  - name: products
+    database: bigquery
+    schema: products
+    description: Historical data from BigCommerce through BigQuery. It goes up to the last date BigCommerce store was active.    
+    tables:
+      - name: products_overview
+        description: Former line items table that was used for analysis, but still retains much of the basic metrics to calculate new fields for union.
+      - name: categories_reference_shopify_historical_bq
+        description: An updated classification of categories. This list is maintained via Google Sheet and does not include any sale, clearance, or gift guide categories.
+      - name: categories_overview
+        description: Category sales from BC by line item. Now used as reference for making updated category tree, which will serve as table for current product/category sales table.
+  - name: reference
+    database: bigquery
+    schema: reference
+    description: Plugging in any missing historical information.    
+    tables:
+      - name: missing_categories_for_products
+        description: Products not part of any categories, but are likely no longer active. Static reference to add onto existing category reference.
+      - name: missing_categories_replacement_parts
+        description: Adding categories to products that are not in a major category, like replacement parts.
+  - name: bigcommerce
+    database: bigquery
+    schema: bigcommerce
+    description: Source data from BigCommerce.
+    tables:
+      - name: bc_order_shipping_addresses
+        description: Shipping information corresponding to each order.
+      - name: bc_order_billing_addresses
+        description: Billing information corresponding to each order.        
+  - name: ga4_orders
+    database: bigquery
+    schema: transactions
+    description: Contains order attribution data for orders. Could potentially move to different location as this gets updated.
+    tables:
+      - name: orders_attribution
+        description: A current table with order attribution. This gets updated based on landing page and emails information to identify store orders.
+        columns:
+          - name: order_id
+            description: primary key for BigCommerce and Shopify orders. Derived from GA4 data.
+  - name: ga4_events
+    database: bigquery
+    schema: events
+    description: 
+    tables:
+      - name: sessions
+        description: Contains aggregated sessions information with channel_attribution.
+      - name: ga4_session_start_info
+        description: Raw table with sessions and attribution.
+      - name: pdp_performance
+        description: Raw event data for view content and add to cart information (product pages only.)
+  - name: ga4_raw
+    database: bigquery
+    schema: ga4_account
+    tables:
+      - name: events
+        identifier: events_*
