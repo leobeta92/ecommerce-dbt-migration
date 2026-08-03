@@ -1,3 +1,3 @@
 select
     *
-from {{ source('transactions', 'orders_attribution') }}
+from {{ source('ga4_orders', 'orders_attribution') }}
