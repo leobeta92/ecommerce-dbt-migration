@@ -92,5 +92,18 @@ models:
           description: Creates AOV cohort ranges that can be used for segment tracking and analysis. Uses sum of sub_total_with_discounts and shipping (excludes tax) to calculate.
         - name: standalone_order
           description: True if quantity = 1. 
+          data_tests:
+            - accepted_values:
+                arguments: 
+                  values: [1]
+                  quote: false
+                  config: 
+                    where: "quantity = 1"
+            - accepted_values:
+                arguments: 
+                  values: [0]
+                  quote: false
+                  config: 
+                    where: "quantity != 1"
         - name: email_status_at_order_date
           description: Logic to determine subscription status of customer at time of purchase. If customer subscribed and order date is after their subscribed date, then "Already Subscribed at Order Date (Still Subscribed)". If customer subscriebd and order date is before their subscribed date, then "Not Yet Subscribed at Order Date (Still Subscribed)". If customer subscribed on the same date as their order date, then "Subscribed at Order Date (Still Subscribed)". If customer has status "NEVER_SUBSCRIBED" then "Never Subscribed". If customer is unsubscribed and the order date is after unsubscribed date, then "Already Unsubscribed at Order Date". If customer unsubscribed and order date is before their unsubscribe date, then "Had Not Unsubscribed at Order Date". If customer unsubscribed on the same date as order date, then "Unsubscribed at Order Date". Else "Unknown status"
