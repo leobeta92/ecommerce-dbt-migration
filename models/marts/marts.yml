@@ -1,0 +1,96 @@
+models:
+    - name: fct_orders
+      description: The grain of this table is one row per order.
+      columns:
+        - name: order_id
+          description: Every value in this column is a distinct transaction.
+          data_tests:
+            - unique
+            - not_null
+        - name: email
+          description: Email associated with order.
+        - name: order_status
+          description: Order status for each order. Only one of 10 prescribed values.
+          data_tests:
+          - accepted_values:
+              arguments: # available in v1.10.5 and higher. Older versions can set the <argument_name> as the top-level property.
+                values: ['Shipped','Partially Refunded','Refunded','Completed','Partially Shipped','Awaiting Shipment','Fulfilled','Cancelled: CUSTOMER','Cancelled: INVENTORY','Awaiting Fulfillment','Manual Verification Required','Cancelled: OTHER','Other Processing','Incomplete','Cancelled','Declined']
+        - name: order_date
+          description: date when customer placed order.
+        - name: order_source
+          description: whether order was placed manually, via device, or other method.
+        - name: payment_status
+          description: Similar to order_status, except this describes the status of the payment itself. Cash/check no longer accepted.
+        - name: payment_method_type
+          description: How payment was conducted. Usually credit card, Apple/PayPal/Bolt, or other historical reason. Could also describe customer service notes about order. 
+        - name: sub_total_without_discounts
+          description: This is calculated as sub_total (product revenue) plus absolute value of sub_total discounts (discounts minus shipping and free gift discounts).
+        - name: sub_total_with_discounts
+          description: This is calculated as sub_total (product revenue) minus absolute value of sub_total discounts (discounts minus shipping and free gift discounts).
+        - name: shipping
+          description: Amount customer paid for shipping at time of order. If 0, indicates order shipped free via free shipping promotion or it is a re-ship from customer service.
+        - name: total_value_ex_tax
+          description: sub_total_with_discounts (see definition above) plus shipping. Does not include tax.
+        - name: quantity
+          description: amount of items purchased
+        - name: tax
+          description: amount of tax paid.
+        - name: cogs
+          description: cost of goods sold. It is total sum of cost * quantity from product line items table.
+        - name: total_refunds
+          description: sum of refunds for products, shipping, discounts, and tax.
+        - name: coupons_used
+          description: coupon codes applied to order.
+        - name: coupon_order
+          description: indicates whether coupon was used in order or not. Used for segment analysis.
+        - name: total_discounts
+          description: total sub_total (product) discounts. Historical data does not have free gift/shipping discount values, so cannot confirm at the moment.
+        - name: free_shipping_order
+          description: Marked as free shipping order if shipping = 0
+          data_tests:
+            - accepted_values:
+                arguments: 
+                  values: [1]
+                  quote: false
+                  config: 
+                    where: "shipping = 0"
+            - accepted_values:
+                arguments: 
+                  values: [0]
+                  quote: false
+                  config: 
+                    where: "shipping != 0"
+        - name: source
+        - name: medium
+        - name: source_medium
+        - name: campaign
+        - name: channel
+          description: channel attribution as determined by rules in attribution rules.
+        - name: device
+        - name: landing_page
+        - name: landing_page_cleaned
+          description: strips utm information from landing_page, and also removes sandboxed Shopify URL information.
+        - name: landing_page_slug
+          description: similar to landing_page_cleaned, but gets the slug of landing_page URL. Useful for comparing URLs between Shopify and BigCommerce, which had different URL structures.
+        - name: skus_bought
+          description: a list of the SKUs purchased.
+        - name: products_bought
+          description: a list of the names of products purchased.
+        - name: email_status
+          description: Describes current email subscription status of customer. Can be null (i.e. customer service).
+        - name: email_marketing_consent_timestamp
+          description: Datetime (in EST) when customer subscribed or opted out of email.
+        - name: datetime_unsubscribed
+          description: If unsubscribed, datetime of when that occurred.
+        - name: method_unsubscribed
+          description: If unsubscribed, how customer unsubscribed.
+        - name: datetime_subscribed
+          description: If subscribed, datetime of when that occurred.
+        - name: method_subscribed
+          description: if currently subscribed, how customer subscribed.
+        - name: aov_cohort
+          description: Creates AOV cohort ranges that can be used for segment tracking and analysis. Uses sum of sub_total_with_discounts and shipping (excludes tax) to calculate.
+        - name: standalone_order
+          description: True if quantity = 1. 
+        - name: email_status_at_order_date
+          description: Logic to determine subscription status of customer at time of purchase. If customer subscribed and order date is after their subscribed date, then "Already Subscribed at Order Date (Still Subscribed)". If customer subscriebd and order date is before their subscribed date, then "Not Yet Subscribed at Order Date (Still Subscribed)". If customer subscribed on the same date as their order date, then "Subscribed at Order Date (Still Subscribed)". If customer has status "NEVER_SUBSCRIBED" then "Never Subscribed". If customer is unsubscribed and the order date is after unsubscribed date, then "Already Unsubscribed at Order Date". If customer unsubscribed and order date is before their unsubscribe date, then "Had Not Unsubscribed at Order Date". If customer unsubscribed on the same date as order date, then "Unsubscribed at Order Date". Else "Unknown status"
