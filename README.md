@@ -31,7 +31,7 @@ The goal of the migration: one table, one set of definitions, continuous across 
 |---|---|
 | Warehouse | BigQuery |
 | Transformation | dbt (developed on dbt Fusion 2.0 preview; tests use the `arguments:` syntax from dbt ≥ 1.10.5) |
-| Shopify ingestion | Custom Python ELT on a daily GitHub Actions schedule (Shopify GraphQL API → BigQuery) |
+| Shopify ingestion | Custom Python ELT on a daily Cloud Run function orchestrated with Cloud Scheduler (Shopify GraphQL API → BigQuery) |
 | Email/CRM ingestion | Airbyte (Klaviyo profiles, landed as JSON) |
 | Web analytics | GA4 BigQuery export (`events_*`) |
 | Historical orders | Static BigCommerce tables in BigQuery |
@@ -145,10 +145,3 @@ To keep the showcase focused on the order-reporting path, a few models from the 
 | `ga4_merge.sql`: hand-run `MERGE` of a 2-day GA4 window | Incremental model with a rolling 7-day lookback to catch late-settling GA4 attribution |
 | `update_attribution_table.sql`: `UPDATE ... SET channel_group = CASE` on new rows only | Rules live in one model and are reapplied to all history on every run, so a rule change no longer needs a backfill script |
 | Definitions in people's heads | Column-level docs and tests in `marts.yml` |
-
-## Roadmap
-
-- [ ] Staging-layer documentation and tests (`_staging.yml`)
-- [ ] Line-item and product/category marts using the Shopify product, variant, and collection sources already declared
-- [ ] Unit tests for the channel attribution rules
-- [ ] CI: `dbt build` on pull requests via GitHub Actions
